@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://cicsx44s0e06g" path="res://scripts/level_manager.gd" id="6_lvl"]
 [ext_resource type="PackedScene" uid="uid://14js7m1h7q18" path="res://scenes/extraction_zone.tscn" id="7_ext"]
 [ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="8_guard"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="9_pause"]
 
 [node name="Node3D" type="Node3D" unique_id=690541790]
 script = ExtResource("6_lvl")
@@ -61,3 +62,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, -6)
 [node name="Guard" parent="." unique_id=452997401 node_paths=PackedStringArray("patrol_points") instance=ExtResource("8_guard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.766891, 1, -12.03165)
 patrol_points = [NodePath("../PatrolA"), NodePath("../PatrolB")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("9_pause")]
