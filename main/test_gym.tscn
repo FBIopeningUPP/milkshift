@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://chvm7lqvs1isl"]
 
 [ext_resource type="PackedScene" uid="uid://clb1bb46eay04" path="res://player.tscn" id="1_blxge"]
+[ext_resource type="PackedScene" path="res://hiding_spot.tscn" id="2_hide"]
 
 [node name="Node3D" type="Node3D" unique_id=690541790]
 
@@ -15,3 +16,11 @@ size = Vector3(40, 1, 40)
 
 [node name="CharacterBody3D" parent="." unique_id=1288245947 instance=ExtResource("1_blxge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3897476, 5.9558754, 2.7014074)
+
+[node name="HidingSpot" parent="." instance=ExtResource("2_hide")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.1, 0)
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="." unique_id=1455782933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+use_collision = true
+size = Vector3(1, 6, 12)

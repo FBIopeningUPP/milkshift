@@ -8,6 +8,11 @@ extends CharacterBody3D
 @export var slide_speed: float = 14
 @export var slide_duration: float = 2
 @export var jump_velocity: float = 6.5
+@export var max_jumps: int = 2
+@export var ground_accel: float = 14
+@export var air_accel: float = 6
+@export var wall_jump_push: float = 10
+@export var vault_velocity: float = 7
 
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -15,10 +20,15 @@ var is_crouching: bool = false
 var is_sliding: bool = false
 var slide_timer: float = 0
 var slide_direction: Vector3 = Vector3.ZERO
+var jumps_left: int = 0
+var is_hidden: bool = false
 
 @onready var head: Node3D = $Head
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var stand_check: RayCast3D = $CollisionShape3D/StandCheck
+@onready var vault_low_check: RayCast3D = $CollisionShape3D/VaultLowCheck
+@onready var vault_high_check: RayCast3D = $CollisionShape3D/VaultHighCheck
+@onready var interact_ray: RayCast3D = $Head/InteractRay
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -33,14 +43,35 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if event.is_action_pressed("interact") and interact_ray.is_colliding():
+		var collider: Object = interact_ray.get_collider()
+		if collider.has_method("interact"):
+			collider.interact(self)
 
 func _physics_process(delta: float) -> void:
+	if is_hidden:
+		return
 	_handle_crouch(delta)
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		velocity.y = jump_velocity
+	if is_on_floor():
+		jumps_left = max_jumps
+	
+	if Input.is_action_just_pressed("jump"):
+		if vault_low_check.is_colliding() and not vault_high_check.is_colliding():
+			velocity.y = vault_velocity
+			var forward: Vector3 = -transform.basis.z
+			velocity.x = forward.x * sprint_speed
+			velocity.z = forward.z * sprint_speed
+		elif is_on_wall_only():
+			var wall_normal: Vector3 = get_wall_normal()
+			velocity.x = wall_normal.x * wall_jump_push
+			velocity.z = wall_normal.z * wall_jump_push
+			velocity.y = jump_velocity
+		elif jumps_left > 0:
+			velocity.y = jump_velocity
+			jumps_left -= 1
 
 	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
@@ -65,13 +96,18 @@ func _physics_process(delta: float) -> void:
 
 		if slide_timer <= 0.0 or not Input.is_action_pressed("crouch") or Input.is_action_just_pressed("jump"):
 			is_sliding = false
-	elif direction:
-		velocity.x = direction.x * current_speed
-		velocity.z = direction.z * current_speed
+	elif is_on_floor():
+		if direction:
+			velocity.x = lerpf(velocity.x, direction.x * current_speed, ground_accel * delta)
+			velocity.z = lerpf(velocity.z, direction.z * current_speed, ground_accel * delta)
+		else:
+			velocity.x = lerpf(velocity.x, 0.0, ground_accel * delta)
+			velocity.z = lerpf(velocity.z, 0.0, ground_accel * delta)
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, current_speed)
-		velocity.z = move_toward(velocity.z, 0.0, current_speed)
-
+		if direction:
+			velocity.x = lerpf(velocity.x, direction.x * current_speed, air_accel * delta)
+			velocity.z = lerpf(velocity.z, direction.z * current_speed, air_accel * delta)
+	
 	move_and_slide()
 	
 func _handle_crouch(delta: float) -> void:

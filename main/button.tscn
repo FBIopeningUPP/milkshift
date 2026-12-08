@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://dpik4s246mlmq"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iou73"]
+
+[node name="Button" type="Node3D" unique_id=1602519746]
+
+[node name="Button" type="StaticBody3D" parent="." unique_id=875535605]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Button" unique_id=1802845326]
+transform = Transform3D(0.4, 0, 0, 0, 0.2, 0, 0, 0, 0.4, 0, 0, 0)
+shape = SubResource("BoxShape3D_iou73")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Button" unique_id=667034213]
+transform = Transform3D(0.4, 0, 0, 0, 0.2, 0, 0, 0, 0.4, 0, 0, 0)

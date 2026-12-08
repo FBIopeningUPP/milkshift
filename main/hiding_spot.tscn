@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://hiding_spot.gd" id="1_hide"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hide"]
+size = Vector3(1.2, 2.2, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hide"]
+size = Vector3(1.2, 2.2, 1.2)
+
+[node name="HidingSpot" type="StaticBody3D"]
+script = ExtResource("1_hide")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_hide")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_hide")
+
+[node name="HidePoint" type="Marker3D" parent="."]
+
+[node name="ExitPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
