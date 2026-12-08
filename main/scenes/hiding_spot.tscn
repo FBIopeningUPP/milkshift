@@ -1,12 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://hiding_spot.gd" id="1_hide"]
+[ext_resource type="Script" path="res://scripts/hiding_spot.gd" id="1_hide"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hide"]
 size = Vector3(1.2, 2.2, 1.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_hide"]
 size = Vector3(1.2, 2.2, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hide"]
+albedo_color = Color(0.25, 0.35, 0.45, 1)
 
 [node name="HidingSpot" type="StaticBody3D"]
 script = ExtResource("1_hide")
@@ -15,6 +18,7 @@ script = ExtResource("1_hide")
 shape = SubResource("BoxShape3D_hide")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+material_override = SubResource("StandardMaterial3D_hide")
 mesh = SubResource("BoxMesh_hide")
 
 [node name="HidePoint" type="Marker3D" parent="."]

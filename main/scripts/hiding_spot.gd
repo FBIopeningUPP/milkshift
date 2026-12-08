@@ -9,6 +9,8 @@ func interact(player: Node3D) -> void:
 	if player.is_hidden:
 		player.collision_shape.disabled = true
 		player.global_position = hide_point.global_position
+		player.current_hiding_spot = self
 	else:
 		player.global_position = exit_point.global_position
 		player.collision_shape.disabled = false
+		player.current_hiding_spot = null

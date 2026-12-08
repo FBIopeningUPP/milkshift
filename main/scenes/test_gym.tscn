@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://chvm7lqvs1isl"]
+
+[ext_resource type="PackedScene" uid="uid://clb1bb46eay04" path="res://scenes/player.tscn" id="1_blxge"]
+[ext_resource type="PackedScene" uid="uid://c82eu6jspnqno" path="res://scenes/hiding_spot.tscn" id="2_hide"]
+[ext_resource type="PackedScene" uid="uid://qo10ukiv3w53" path="res://scenes/door.tscn" id="3_door"]
+[ext_resource type="PackedScene" uid="uid://dpik4s246mlmq" path="res://scenes/button.tscn" id="4_btn"]
+[ext_resource type="PackedScene" uid="uid://1jn504cqcl1t" path="res://scenes/milk_bottle.tscn" id="5_milk"]
+[ext_resource type="Script" uid="uid://cicsx44s0e06g" path="res://scripts/level_manager.gd" id="6_lvl"]
+[ext_resource type="PackedScene" uid="uid://14js7m1h7q18" path="res://scenes/extraction_zone.tscn" id="7_ext"]
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="8_guard"]
+
+[node name="Node3D" type="Node3D" unique_id=690541790]
+script = ExtResource("6_lvl")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1030225531]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=1372579264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+use_collision = true
+size = Vector3(40, 1, 40)
+
+[node name="CharacterBody3D" parent="." unique_id=1288245947 instance=ExtResource("1_blxge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 4)
+
+[node name="HidingSpot" parent="." unique_id=599757579 instance=ExtResource("2_hide")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.1, 0)
+
+[node name="Door" parent="." unique_id=1320547606 instance=ExtResource("3_door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0956736, 0, -4)
+
+[node name="Button" parent="." unique_id=2057294205 instance=ExtResource("4_btn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2.2, -3.5)
+
+[node name="MilkBottle" parent="." unique_id=1841549739 instance=ExtResource("5_milk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -2)
+
+[node name="MilkBottle2" parent="." unique_id=2030522640 instance=ExtResource("5_milk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.6, -2)
+
+[node name="VaultBox" type="CSGBox3D" parent="." unique_id=869231279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -8)
+use_collision = true
+size = Vector3(3, 1.2, 1.5)
+
+[node name="WallJumpWall" type="CSGBox3D" parent="." unique_id=1906748854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 4, 0)
+use_collision = true
+size = Vector3(1, 6, 12)
+
+[node name="ExtractionZone" parent="." unique_id=1820299139 instance=ExtResource("7_ext")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1658385, -14)
+
+[node name="PatrolA" type="Marker3D" parent="." unique_id=1640854705]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1, -6)
+
+[node name="PatrolB" type="Marker3D" parent="." unique_id=1481567202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, -6)
+
+[node name="Guard" parent="." unique_id=452997401 node_paths=PackedStringArray("patrol_points") instance=ExtResource("8_guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.766891, 1, -12.03165)
+patrol_points = [NodePath("../PatrolA"), NodePath("../PatrolB")]

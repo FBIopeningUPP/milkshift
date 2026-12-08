@@ -22,6 +22,7 @@ var slide_timer: float = 0
 var slide_direction: Vector3 = Vector3.ZERO
 var jumps_left: int = 0
 var is_hidden: bool = false
+var current_hiding_spot: Node3D = null
 
 @onready var head: Node3D = $Head
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
@@ -43,10 +44,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if event.is_action_pressed("interact") and interact_ray.is_colliding():
-		var collider: Object = interact_ray.get_collider()
-		if collider.has_method("interact"):
-			collider.interact(self)
+	if event.is_action_pressed("interact"):
+		if is_hidden and current_hiding_spot:
+			current_hiding_spot.interact(self)
+		elif interact_ray.is_colliding():
+			var collider: Object = interact_ray.get_collider()
+			if collider.has_method("interact"):
+				collider.interact(self)
 
 func _physics_process(delta: float) -> void:
 	if is_hidden:
@@ -124,4 +128,15 @@ func _handle_crouch(delta: float) -> void:
 	capsule.height = lerpf(capsule.height, target_height, crouch_transition_speed * delta)
 	collision_shape.position.y = capsule.height * 0.5
 	head.position.y = lerpf(head.position.y, target_head_y, crouch_transition_speed * delta)
-		
+
+func get_noise_radius() -> float:
+	if is_hidden or not is_on_floor():
+		return 0
+	if Vector2(velocity.x, velocity.z).length() < .5:
+		return 0
+	if is_sliding or Input.is_action_pressed("sprint"):
+		return 14
+	if is_crouching:
+		return 3.0
+	return 7.0
+	return 7
