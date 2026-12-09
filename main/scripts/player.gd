@@ -1,6 +1,8 @@
 extends CharacterBody3D
 
 @export var mouse_senstivity: float = .002
+@export var base_fov: float = 90
+@export var sprint_fov: float = 100
 @export var speed: float = 6
 @export var sprint_speed: float = 12
 @export var crouch_speed: float = 3.5
@@ -25,6 +27,7 @@ var is_hidden: bool = false
 var current_hiding_spot: Node3D = null
 
 @onready var head: Node3D = $Head
+@onready var camera: Camera3D = $Head/Camera3D
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var stand_check: RayCast3D = $CollisionShape3D/StandCheck
 @onready var vault_low_check: RayCast3D = $CollisionShape3D/VaultLowCheck
@@ -108,6 +111,9 @@ func _physics_process(delta: float) -> void:
 			velocity.z = lerpf(velocity.z, direction.z * current_speed, air_accel * delta)
 	
 	move_and_slide()
+	
+	var target_fov: float = sprint_fov if (Input.is_action_pressed("sprint") or is_sliding) else base_fov
+	camera.fov = lerpf(camera.fov, target_fov, 10 * delta)
 	
 func _handle_crouch(delta: float) -> void:
 	var wants_crouch: bool = Input.is_action_pressed("crouch")
