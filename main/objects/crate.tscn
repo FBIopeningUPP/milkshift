@@ -1,0 +1,149 @@
+[gd_scene format=3 uid="uid://ddp8d3xyuo4rf"]
+
+[ext_resource type="Material" uid="uid://btl0sbytrxkoy" path="res://materials/mat_crate.tres" id="1_base"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plank"]
+albedo_color = Color(0.38, 0.23, 0.12, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brace"]
+albedo_color = Color(0.43, 0.27, 0.14, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_metal"]
+albedo_color = Color(0.22, 0.23, 0.25, 1)
+metallic = 0.85
+roughness = 0.35
+
+[node name="Crate" type="StaticBody3D" unique_id=1101589493]
+
+[node name="box" type="Node3D" parent="." unique_id=766046632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="box" unique_id=165968767]
+material = ExtResource("1_base")
+
+[node name="planks" type="Node3D" parent="." unique_id=42712036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+
+[node name="EdgeY_PP" type="CSGBox3D" parent="planks" unique_id=2065228824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49, 0, 0.49)
+size = Vector3(0.12, 1.1, 0.12)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="EdgeY_PN" type="CSGBox3D" parent="planks" unique_id=801389925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49, 0, -0.49)
+size = Vector3(0.12, 1.1, 0.12)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="EdgeY_NP" type="CSGBox3D" parent="planks" unique_id=663155991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0, 0.49)
+size = Vector3(0.12, 1.1, 0.12)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="EdgeY_NN" type="CSGBox3D" parent="planks" unique_id=1836400266]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0, -0.49)
+size = Vector3(0.12, 1.1, 0.12)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="EdgeX_PP" type="CSGBox3D" parent="planks" unique_id=1989100788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, 0.49)
+size = Vector3(1.1, 0.12, 0.12)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="EdgeX_PN" type="CSGBox3D" parent="planks" unique_id=77923433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, -0.49)
+size = Vector3(1.1, 0.12, 0.12)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="EdgeX_NP" type="CSGBox3D" parent="planks" unique_id=217656170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49, 0.49)
+size = Vector3(1.1, 0.12, 0.12)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="EdgeX_NN" type="CSGBox3D" parent="planks" unique_id=1535124363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49, -0.49)
+size = Vector3(1.1, 0.12, 0.12)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="EdgeZ_PP" type="CSGBox3D" parent="planks" unique_id=435981411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49, 0.49, 0)
+size = Vector3(0.12, 0.12, 1.1)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="EdgeZ_PN" type="CSGBox3D" parent="planks" unique_id=1527481909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49, -0.49, 0)
+size = Vector3(0.12, 0.12, 1.1)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="EdgeZ_NP" type="CSGBox3D" parent="planks" unique_id=803517432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0.49, 0)
+size = Vector3(0.12, 0.12, 1.1)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="EdgeZ_NN" type="CSGBox3D" parent="planks" unique_id=601373845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, -0.49, 0)
+size = Vector3(0.12, 0.12, 1.1)
+material = SubResource("StandardMaterial3D_plank")
+
+[node name="Diag_PZ" type="CSGBox3D" parent="planks" unique_id=147449379]
+transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0.505)
+size = Vector3(1.15, 0.1, 0.06)
+material = SubResource("StandardMaterial3D_brace")
+
+[node name="Diag_NZ" type="CSGBox3D" parent="planks" unique_id=898405771]
+transform = Transform3D(0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0, 1, 0, 0, -0.505)
+size = Vector3(1.15, 0.1, 0.06)
+material = SubResource("StandardMaterial3D_brace")
+
+[node name="Diag_PX" type="CSGBox3D" parent="planks" unique_id=1060291557]
+transform = Transform3D(1, 0, 0, 0, 0.707107, -0.707107, 0, 0.707107, 0.707107, 0.505, 0, 0)
+size = Vector3(0.06, 0.1, 1.15)
+material = SubResource("StandardMaterial3D_brace")
+
+[node name="Diag_NX" type="CSGBox3D" parent="planks" unique_id=1695364255]
+transform = Transform3D(1, 0, 0, 0, 0.707107, -0.707107, 0, 0.707107, 0.707107, -0.505, 0, 0)
+size = Vector3(0.06, 0.1, 1.15)
+material = SubResource("StandardMaterial3D_brace")
+
+[node name="corners" type="Node3D" parent="." unique_id=1953243582]
+
+[node name="Corner_PPP" type="CSGBox3D" parent="corners" unique_id=1449905335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.0440294, 0.5)
+size = Vector3(0.15, 0.15, 0.15)
+material = SubResource("StandardMaterial3D_metal")
+
+[node name="Corner_PPN" type="CSGBox3D" parent="corners" unique_id=875181308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.0440294, -0.5)
+size = Vector3(0.15, 0.15, 0.15)
+material = SubResource("StandardMaterial3D_metal")
+
+[node name="Corner_NPP" type="CSGBox3D" parent="corners" unique_id=62427689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.0440294, 0.5)
+size = Vector3(0.15, 0.15, 0.15)
+material = SubResource("StandardMaterial3D_metal")
+
+[node name="Corner_NPN" type="CSGBox3D" parent="corners" unique_id=200883173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.0440294, -0.5)
+size = Vector3(0.15, 0.15, 0.15)
+material = SubResource("StandardMaterial3D_metal")
+
+[node name="Corner_PPP" type="CSGBox3D" parent="." unique_id=968862121]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.038725734, 0.5)
+size = Vector3(0.15, 0.15, 0.15)
+material = SubResource("StandardMaterial3D_metal")
+
+[node name="Corner_PPN" type="CSGBox3D" parent="." unique_id=374348385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.038725734, -0.5)
+size = Vector3(0.15, 0.15, 0.15)
+material = SubResource("StandardMaterial3D_metal")
+
+[node name="Corner_NPP" type="CSGBox3D" parent="." unique_id=1390033678]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.038725734, 0.5)
+size = Vector3(0.15, 0.15, 0.15)
+material = SubResource("StandardMaterial3D_metal")
+
+[node name="Corner_NPN" type="CSGBox3D" parent="." unique_id=1853394736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.038725734, -0.5)
+size = Vector3(0.15, 0.15, 0.15)
+material = SubResource("StandardMaterial3D_metal")

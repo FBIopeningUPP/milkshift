@@ -122,8 +122,8 @@ func _handle_crouch(delta: float) -> void:
 	elif is_crouching and not stand_check.is_colliding():
 		is_crouching = false
 	
-	var target_height: float = 1 if is_crouching else 2
-	var target_head_y: float = 0.8 if is_crouching else 1.6
+	var target_height: float = 0.9 if is_crouching else 1.8
+	var target_head_y: float = 0.95 if is_crouching else 1.65
 	
 	var capsule: CapsuleShape3D = collision_shape.shape as CapsuleShape3D
 	capsule.height = lerpf(capsule.height, target_height, crouch_transition_speed * delta)

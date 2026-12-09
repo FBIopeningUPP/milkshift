@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://deewqnyu6q421"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_shelf"]
+size = Vector3(2.4, 2.8, 4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_steel"]
+albedo_color = Color(0.2, 0.22, 0.25, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blue"]
+albedo_color = Color(0.18, 0.35, 0.65, 1)
+roughness = 0.7
+
+[node name="Shelf" type="StaticBody3D" unique_id=1437612802]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=196314986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("BoxShape3D_shelf")
+
+[node name="Posts" type="Node3D" parent="." unique_id=1894012905]
+
+[node name="Post_PP" type="CSGBox3D" parent="Posts" unique_id=97998421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.4, 1.9)
+size = Vector3(0.2, 2.8, 0.2)
+material = SubResource("StandardMaterial3D_steel")
+
+[node name="Post_PN" type="CSGBox3D" parent="Posts" unique_id=1165415675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.4, -1.9)
+size = Vector3(0.2, 2.8, 0.2)
+material = SubResource("StandardMaterial3D_steel")
+
+[node name="Post_NN" type="CSGBox3D" parent="Posts" unique_id=370130327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.4, -1.9)
+size = Vector3(0.2, 2.8, 0.2)
+material = SubResource("StandardMaterial3D_steel")
+
+[node name="Post_NP" type="CSGBox3D" parent="Posts" unique_id=1031782354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.4, 1.9)
+size = Vector3(0.2, 2.8, 0.2)
+material = SubResource("StandardMaterial3D_steel")
+
+[node name="Boards" type="Node3D" parent="." unique_id=2016506223]
+
+[node name="Shelf_Bottom" type="CSGBox3D" parent="Boards" unique_id=1341896067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+size = Vector3(2.4, 0.15, 4)
+material = SubResource("StandardMaterial3D_blue")
+
+[node name="Shelf_Middle" type="CSGBox3D" parent="Boards" unique_id=77462350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+size = Vector3(2.4, 0.15, 4)
+material = SubResource("StandardMaterial3D_blue")
+
+[node name="Shelf_Top" type="CSGBox3D" parent="Boards" unique_id=142514783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+size = Vector3(2.4, 0.15, 4)
+material = SubResource("StandardMaterial3D_blue")

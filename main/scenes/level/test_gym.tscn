@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://chvm7lqvs1isl"]
 
-[ext_resource type="PackedScene" uid="uid://clb1bb46eay04" path="res://scenes/player.tscn" id="1_blxge"]
-[ext_resource type="PackedScene" uid="uid://c82eu6jspnqno" path="res://scenes/hiding_spot.tscn" id="2_hide"]
-[ext_resource type="PackedScene" uid="uid://qo10ukiv3w53" path="res://scenes/door.tscn" id="3_door"]
-[ext_resource type="PackedScene" uid="uid://dpik4s246mlmq" path="res://scenes/button.tscn" id="4_btn"]
-[ext_resource type="PackedScene" uid="uid://1jn504cqcl1t" path="res://scenes/milk_bottle.tscn" id="5_milk"]
+[ext_resource type="PackedScene" uid="uid://clb1bb46eay04" path="res://scenes/entities/player.tscn" id="1_blxge"]
+[ext_resource type="PackedScene" uid="uid://c82eu6jspnqno" path="res://scenes/entities/hiding_spot.tscn" id="2_hide"]
+[ext_resource type="PackedScene" uid="uid://qo10ukiv3w53" path="res://scenes/entities/door.tscn" id="3_door"]
+[ext_resource type="PackedScene" uid="uid://dpik4s246mlmq" path="res://scenes/entities/button.tscn" id="4_btn"]
+[ext_resource type="PackedScene" uid="uid://1jn504cqcl1t" path="res://scenes/entities/milk_bottle.tscn" id="5_milk"]
 [ext_resource type="Script" uid="uid://cicsx44s0e06g" path="res://scripts/level_manager.gd" id="6_lvl"]
-[ext_resource type="PackedScene" uid="uid://14js7m1h7q18" path="res://scenes/extraction_zone.tscn" id="7_ext"]
-[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="8_guard"]
-[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="9_pause"]
+[ext_resource type="PackedScene" uid="uid://14js7m1h7q18" path="res://scenes/entities/extraction_zone.tscn" id="7_ext"]
+[ext_resource type="PackedScene" path="res://scenes/entities/guard.tscn" id="8_guard"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="9_pause"]
 
 [node name="Node3D" type="Node3D" unique_id=690541790]
 script = ExtResource("6_lvl")

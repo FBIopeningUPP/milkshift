@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_conveyor"]
+size = Vector3(2.6, 1.2, 10.0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_frame"]
+albedo_color = Color(0.22, 0.24, 0.28, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_belt"]
+albedo_color = Color(0.14, 0.14, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roller"]
+albedo_color = Color(0.65, 0.68, 0.72, 1)
+metallic = 0.85
+roughness = 0.25
+
+[node name="ConveyorBelt" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("BoxShape3D_conveyor")
+
+[node name="Belt" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+size = Vector3(2.2, 0.25, 9.6)
+material = SubResource("StandardMaterial3D_belt")
+
+[node name="Rail_Left" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.05, 0)
+size = Vector3(0.2, 0.4, 10.0)
+material = SubResource("StandardMaterial3D_frame")
+
+[node name="Rail_Right" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.05, 0)
+size = Vector3(0.2, 0.4, 10.0)
+material = SubResource("StandardMaterial3D_frame")
+
+[node name="Roller_Front" type="CSGCylinder3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 1.05, 4.9)
+radius = 0.16
+height = 2.2
+sides = 16
+material = SubResource("StandardMaterial3D_roller")
+
+[node name="Roller_Back" type="CSGCylinder3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 1.05, -4.9)
+radius = 0.16
+height = 2.2
+sides = 16
+material = SubResource("StandardMaterial3D_roller")
+
+[node name="Legs" type="Node3D" parent="."]
+
+[node name="Leg_FL" type="CSGBox3D" parent="Legs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.45, 4.2)
+size = Vector3(0.25, 0.9, 0.25)
+material = SubResource("StandardMaterial3D_frame")
+
+[node name="Leg_FR" type="CSGBox3D" parent="Legs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.45, 4.2)
+size = Vector3(0.25, 0.9, 0.25)
+material = SubResource("StandardMaterial3D_frame")
+
+[node name="Leg_BL" type="CSGBox3D" parent="Legs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.45, -4.2)
+size = Vector3(0.25, 0.9, 0.25)
+material = SubResource("StandardMaterial3D_frame")
+
+[node name="Leg_BR" type="CSGBox3D" parent="Legs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.45, -4.2)
+size = Vector3(0.25, 0.9, 0.25)
+material = SubResource("StandardMaterial3D_frame")
