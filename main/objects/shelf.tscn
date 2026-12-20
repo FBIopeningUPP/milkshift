@@ -9,7 +9,7 @@ metallic = 0.8
 roughness = 0.35
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blue"]
-albedo_color = Color(0.18, 0.35, 0.65, 1)
+albedo_color = Color(0.22, 0.31, 0.42, 1)
 roughness = 0.7
 
 [node name="Shelf" type="StaticBody3D" unique_id=1437612802]

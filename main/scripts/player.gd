@@ -17,6 +17,7 @@ extends CharacterBody3D
 @export var vault_velocity: float = 7
 @export var max_carry: int = 2
 @export var carry_speed_penalty: float = 0.10
+@export var ice_accel: float = 2.5
 var carried_milk: int = 0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_crouching: bool = false
@@ -105,6 +106,10 @@ func _physics_process(delta: float) -> void:
 		if slide_timer <= 0.0 or not Input.is_action_pressed("crouch") or Input.is_action_just_pressed("jump"):
 			is_sliding = false
 	elif is_on_floor():
+		var accel: float = ground_accel
+		var last_col := get_last_slide_collision()
+		if last_col and last_col.get_collider().is_in_group("ice"):
+			accel = ice_accel
 		if direction:
 			velocity.x = lerpf(velocity.x, direction.x * current_speed, ground_accel * delta)
 			velocity.z = lerpf(velocity.z, direction.z * current_speed, ground_accel * delta)

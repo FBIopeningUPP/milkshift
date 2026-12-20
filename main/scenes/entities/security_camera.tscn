@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/security_camera.gd" id="1_cam"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_housing"]
+size = Vector3(0.3, 0.25, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_housing"]
+albedo_color = Color(0.28, 0.3, 0.33, 1)
+metallic = 0.6
+roughness = 0.35
+
+[node name="SecurityCamera" type="Node3D"]
+script = ExtResource("1_cam")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Pivot"]
+mesh = SubResource("BoxMesh_housing")
+material_override = SubResource("StandardMaterial3D_housing")
+
+[node name="VisionRay" type="RayCast3D" parent="Pivot"]
+target_position = Vector3(0, 0, -12)
+enabled = true
+
+[node name="SpotLight3D" type="SpotLight3D" parent="Pivot"]
+light_color = Color(1, 0.32, 0.2, 1)
+light_energy = 2.0
+shadow_enabled = true
+spot_range = 12.0
+spot_angle = 35.0

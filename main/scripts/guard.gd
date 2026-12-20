@@ -271,3 +271,7 @@ func _can_hear_player() -> bool:
 		effective_radius *= .55
 	
 	return distance <= effective_radius
+
+func alert_to_position(pos: Vector3) -> void:
+	last_known_pos = pos
+	current_state = State.INVESTIGATE
