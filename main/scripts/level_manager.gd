@@ -48,8 +48,8 @@ func spawn_dropped_bottle(drop_position: Vector3) -> void:
 		return
 
 	var bottle = milk_bottle_scene.instantiate()
+	bottle.position = to_local(drop_position)
 	add_child(bottle)
-	bottle.global_position = drop_position
 
 	connect_bottle(bottle)
 

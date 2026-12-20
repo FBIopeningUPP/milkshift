@@ -139,15 +139,15 @@ func _handle_crouch(delta: float) -> void:
 func get_noise_radius() -> float:
 	if is_hidden or not is_on_floor():
 		return 0
-	var noise := 0
+	var noise: float = 0.0
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	
-	if horizontal_speed < 5:
-		noise = 0
-	elif is_sliding:
+	if is_sliding:
 		noise = 15
 	elif is_crouching:
-		noise = 3
+		noise = 3 if horizontal_speed > 0.5 else 0
+	elif horizontal_speed < 5:
+		noise = 0
 	elif Input.is_action_pressed("sprint"):
 		noise = 12
 	else:

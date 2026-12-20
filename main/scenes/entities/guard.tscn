@@ -13,7 +13,7 @@ height = 1.8
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard"]
 albedo_color = Color(0.85, 0.2, 0.2, 1)
 
-[node name="Guard" type="CharacterBody3D"]
+[node name="Guard" type="CharacterBody3D" groups=["guards"]]
 script = ExtResource("1_guard")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -30,5 +30,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 target_position = Vector3(0, 0, -10)
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
-path_desired_distance = 0.5
-target_desired_distance = 0.5
+path_desired_distance = 0.8
+target_desired_distance = 0.8

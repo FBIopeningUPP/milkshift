@@ -26,6 +26,10 @@ signal suspicion_changed(guard, amount)
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var current_state: State = State.PATROL
 var patrol_index: int = 0
+var patrol_targets: Array[Vector3] = []
+var goal_stall: float = 0.0
+var goal_best: float = INF
+var last_state: State = State.PATROL
 var player: CharacterBody3D = null
 var last_known_pos: Vector3 = Vector3.ZERO
 var search_timer: float = 0.0
@@ -36,7 +40,6 @@ var search_timer: float = 0.0
 var nav_ready := false
 var nav_target_set := false
 
-
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 	add_to_group("guards")
@@ -44,37 +47,87 @@ func _ready() -> void:
 		for child in get_children():
 			if child is Marker3D:
 				patrol_points.append(child)
+	for point in patrol_points:
+		patrol_targets.append(point.global_position)
 	await get_tree().physics_frame
 	nav_ready = true
 
-func move_to(target: Vector3, speed: float) -> bool:
+func move_to(target: Vector3, speed: float) -> void:
 	if not nav_ready:
-		return true
-	
+		return
+
 	if not nav_target_set or nav_agent.target_position.distance_to(target) > 0.5:
 		nav_agent.target_position = target
 		nav_target_set = true
-	
-	if not nav_agent.is_target_reachable():
-		velocity.x = 0
-		velocity.z = 0
-		return false
-	
-	var next_pos = nav_agent.get_next_path_position()
-	
-	if nav_agent.is_navigation_finished():
-		velocity.x = 0
-		velocity.z = 0
-		return false
-	
-	next_pos.y = global_position.y
-	
-	var direction = global_position.direction_to(next_pos)
+
+	if nav_agent.is_target_reachable() and not nav_agent.is_navigation_finished():
+		var next_pos: Vector3 = nav_agent.get_next_path_position()
+		if absf(next_pos.y - global_position.y) < 1.0:
+			_face_and_move(next_pos, speed)
+			return
+
+	_face_and_move(target, speed)
+
+func _face_and_move(point: Vector3, speed: float) -> void:
+	var direction: Vector3 = global_position.direction_to(point)
+	direction.y = 0.0
+
+	if direction.length_squared() < 0.001:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
+
+	direction = direction.normalized()
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
-	if direction.length_squared() > 0.001:
-		look_at(global_position + direction, Vector3.UP)
-	return true
+	look_at(global_position + direction, Vector3.UP)
+
+func _flat_distance_to(point: Vector3) -> float:
+	return Vector2(point.x - global_position.x, point.z - global_position.z).length()
+
+func _follow_patrol_route(delta: float) -> bool:
+	if patrol_targets.is_empty():
+		return true
+
+	var point: Vector3 = patrol_targets[patrol_index]
+	var distance := _flat_distance_to(point)
+
+	if distance < 1.0:
+		_advance_patrol()
+		return true
+
+	_track_goal(distance, delta)
+
+	if goal_stall > 1.5:
+		_advance_patrol()
+		return true
+
+	move_to(point, patrol_speed)
+	return false
+
+func _advance_patrol() -> void:
+	patrol_index = (patrol_index + 1) % patrol_targets.size()
+	nav_target_set = false
+	_reset_goal_tracking()
+
+func _track_goal(distance: float, delta: float) -> void:
+	if distance < goal_best - 0.1:
+		goal_best = distance
+		goal_stall = 0.0
+	else:
+		goal_stall += delta
+
+func _reset_goal_tracking() -> void:
+	goal_stall = 0.0
+	goal_best = INF
+
+func _try_catch() -> void:
+	if not player or player.is_hidden:
+		return
+
+	if global_position.distance_to(player.global_position) <= catch_distance:
+		print("BUSTED!")
+		player_caught.emit()
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -91,12 +144,8 @@ func _physics_process(delta: float) -> void:
 	if player_visible and suspicion >= 1.0 and current_state != State.CHASE:
 		current_state = State.ALERT
 
-	if current_state == State.PATROL:
-		if player_visible and suspicion >= investigate_threshold:
-			current_state = State.SUSPICIOUS
-		elif _can_hear_player():
-			last_known_pos = player.global_position
-			current_state = State.INVESTIGATE
+	if current_state == State.PATROL and player_visible and suspicion >= investigate_threshold:
+		current_state = State.SUSPICIOUS
 
 	if player_visible:
 		last_known_pos = player.global_position
@@ -107,29 +156,37 @@ func _physics_process(delta: float) -> void:
 
 	match current_state:
 		State.PATROL:
-			if not patrol_points.is_empty():
-				move_to(patrol_points[patrol_index].global_position, patrol_speed)
+			_follow_patrol_route(delta)
 
 		State.SUSPICIOUS:
 			_investigate()
 
 		State.INVESTIGATE:
-			move_to(last_known_pos, patrol_speed)
+			var distance := _flat_distance_to(last_known_pos)
+			_track_goal(distance, delta)
+
+			if distance < 1.0 or goal_stall > 2.0:
+				search_timer = search_duration
+				current_state = State.SEARCH
+			else:
+				move_to(last_known_pos, patrol_speed)
 
 		State.ALERT:
 			current_state = State.CHASE
 
 		State.CHASE:
 			move_to(player.global_position, chase_speed)
+			_try_catch()
 
 		State.SEARCH:
 			_search(delta)
 
 		State.RETURN:
-			move_to(patrol_points[patrol_index].global_position, patrol_speed)
+			if _follow_patrol_route(delta):
+				suspicion = 0.0
+				current_state = State.PATROL
 
 	move_and_slide()
-
 
 func _update_suspicion(delta: float) -> void:
 	if player_visible:
@@ -140,49 +197,6 @@ func _update_suspicion(delta: float) -> void:
 
 	suspicion = clampf(suspicion, 0.0, 1.0)
 	suspicion_changed.emit(self, suspicion)
-
-
-func _patrol(_delta: float) -> void:
-	if patrol_points.is_empty():
-		velocity.x = 0.0
-		velocity.z = 0.0
-		return
-
-	var target: Vector3 = patrol_points[patrol_index].global_position
-	target.y = global_position.y
-
-	var to_target: Vector3 = target - global_position
-
-	if to_target.length() < 0.5:
-		patrol_index = (patrol_index + 1) % patrol_points.size()
-		return
-
-	var direction: Vector3 = to_target.normalized()
-
-	velocity.x = direction.x * patrol_speed
-	velocity.z = direction.z * patrol_speed
-
-	look_at(global_position + direction, Vector3.UP)
-
-
-func _chase() -> void:
-	if not player_visible:
-		return
-
-	var target: Vector3 = player.global_position
-	target.y = global_position.y
-
-	var direction: Vector3 = (target - global_position).normalized()
-
-	velocity.x = direction.x * chase_speed
-	velocity.z = direction.z * chase_speed
-
-	look_at(global_position + direction, Vector3.UP)
-
-	if global_position.distance_to(player.global_position) <= catch_distance:
-		print("BUSTED!")
-		player_caught.emit()
-
 
 func _can_see_player() -> bool:
 	if not player or player.is_hidden:
@@ -203,7 +217,6 @@ func _can_see_player() -> bool:
 
 	return vision_ray.is_colliding() and vision_ray.get_collider() == player
 
-
 func _investigate() -> void:
 	var target: Vector3 = last_known_pos
 	target.y = global_position.y
@@ -222,7 +235,6 @@ func _investigate() -> void:
 
 	look_at(global_position + direction, Vector3.UP)
 
-
 func _search(delta: float) -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
@@ -233,31 +245,6 @@ func _search(delta: float) -> void:
 
 	if search_timer <= 0.0:
 		current_state = State.RETURN
-
-
-func _return_to_patrol() -> void:
-	if patrol_points.is_empty():
-		current_state = State.PATROL
-		return
-
-	var target: Vector3 = patrol_points[patrol_index].global_position
-	target.y = global_position.y
-
-	var direction: Vector3 = target - global_position
-
-	if direction.length() < 0.5:
-		current_state = State.PATROL
-		suspicion = 0.0
-		suspicion_changed.emit(self, suspicion)
-		return
-
-	direction = direction.normalized()
-
-	velocity.x = direction.x * patrol_speed
-	velocity.z = direction.z * patrol_speed
-
-	look_at(global_position + direction, Vector3.UP)
-
 
 func _can_hear_player() -> bool:
 	if not player or player.is_hidden:

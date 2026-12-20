@@ -11,8 +11,14 @@ func _ready() -> void:
 	quit_button.pressed.connect(_on_quit)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		_toggle_pause()
+	if not event.is_action_pressed("ui_cancel"):
+		return
+
+	var win_screen := get_tree().get_first_node_in_group("win_screen")
+	if win_screen and win_screen.visible:
+		return
+
+	_toggle_pause()
 
 func _toggle_pause() -> void:
 	var paused: bool = not get_tree().paused
