@@ -213,6 +213,9 @@ func _can_see_player() -> bool:
 	if to_player.length() > vision_range:
 		return false
 
+	if player.is_disguised and to_player.length() > 4.0 and not Input.is_action_pressed("sprint"):
+		return false
+
 	var forward: Vector3 = -global_transform.basis.z
 
 	if rad_to_deg(forward.angle_to(to_player.normalized())) > vision_angle * 0.5:

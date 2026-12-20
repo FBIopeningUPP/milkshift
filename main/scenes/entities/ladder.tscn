@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ladder.gd" id="1_ladder"]
+[ext_resource type="Material" uid="uid://pe5b75uy6ds5" path="res://materials/mat_yellow.tres" id="2_yellow"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ladder"]
+size = Vector3(0.8, 4, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ladder"]
+material = ExtResource("2_yellow")
+size = Vector3(0.8, 4, 0.1)
+
+[node name="Ladder" type="Area3D"]
+script = ExtResource("1_ladder")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_ladder")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_ladder")

@@ -18,6 +18,8 @@ extends CharacterBody3D
 @export var carry_speed_penalty: float = 0.10
 @export var ice_accel: float = 2.5
 @export var decoy_scene: PackedScene
+@export var climb_speed: float = 5
+var on_ladder: bool = false
 var carried_milk: int = 0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_crouching: bool = false
@@ -26,6 +28,7 @@ var slide_timer: float = 0
 var slide_direction: Vector3 = Vector3.ZERO
 var jumps_left: int = 0
 var is_hidden: bool = false
+var is_disguised: bool = false
 var current_hiding_spot: Node3D = null
 
 @onready var head: Node3D = $Head
@@ -64,6 +67,16 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("drop_milk"):
 		drop_milk()
 	_handle_crouch(delta)
+	
+	if on_ladder:
+		var climb_dir: float = Input.get_axis("move_backward", "move_forward")
+		velocity.y = climb_dir * climb_speed
+		if Input.is_action_just_pressed("jump"):
+			on_ladder = false
+			velocity.y = jump_velocity
+		move_and_slide()
+		return
+	
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
@@ -213,6 +226,7 @@ func respawn(spawn_position: Vector3) -> void:
 	
 	is_hidden = false
 	current_hiding_spot = null
+	is_disguised = false
 	
 	var capsule := collision_shape.shape as CapsuleShape3D
 	capsule.height = 1.8

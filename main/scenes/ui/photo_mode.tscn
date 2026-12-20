@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/photo_mode.gd" id="1_photo"]
+
+[node name="PhotoMode" type="CanvasLayer"]
+process_mode = 3
+visible = false
+script = ExtResource("1_photo")
+
+[node name="PhotoCam" type="Camera3D" parent="."]
+
+[node name="HintLabel" type="Label" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -48.0
+offset_right = 704.0
+offset_bottom = -16.0
+grow_vertical = 0
+text = "PHOTO MODE | WASD: Fly | Mouse: Look | P: Exit"
