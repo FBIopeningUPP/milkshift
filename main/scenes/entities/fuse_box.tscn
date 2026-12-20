@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fuse_box.gd" id="1_fuse"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fuse"]
+size = Vector3(0.5, 0.7, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fuse"]
+size = Vector3(0.5, 0.7, 0.2)
+
+[node name="FuseBox" type="StaticBody3D"]
+script = ExtResource("1_fuse")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_fuse")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_fuse")

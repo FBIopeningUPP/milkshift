@@ -17,7 +17,7 @@ enum State {PATROL, SUSPICIOUS, INVESTIGATE, ALERT, CHASE, SEARCH, RETURN}
 @export var suspicion_gain: float = 0.45
 @export var suspicion_loss: float = 0.20
 @export var investigate_threshold: float = 0.30
-
+@export var radio_range: float = 25
 var suspicion: float = 0.0
 var player_visible: bool = false
 
@@ -143,6 +143,7 @@ func _physics_process(delta: float) -> void:
 
 	if player_visible and suspicion >= 1.0 and current_state != State.CHASE:
 		current_state = State.ALERT
+		_broadcast_radio(last_known_pos)
 
 	if current_state == State.PATROL and player_visible and suspicion >= investigate_threshold:
 		current_state = State.SUSPICIOUS
@@ -275,3 +276,11 @@ func _can_hear_player() -> bool:
 func alert_to_position(pos: Vector3) -> void:
 	last_known_pos = pos
 	current_state = State.INVESTIGATE
+
+func _broadcast_radio(pos: Vector3) -> void:
+	for other in get_tree().get_nodes_in_group("guards"):
+		if other == self or not is_instance_valid(other):
+			continue
+		if global_position.distance_to(other.global_position) <= radio_range:
+			if other.current_state == State.PATROL or other.current_state == State.RETURN:
+				other.alert_to_position(pos)

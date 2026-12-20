@@ -17,6 +17,7 @@ extends CharacterBody3D
 @export var max_carry: int = 2
 @export var carry_speed_penalty: float = 0.10
 @export var ice_accel: float = 2.5
+@export var decoy_scene: PackedScene
 var carried_milk: int = 0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_crouching: bool = false
@@ -50,6 +51,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			var collider: Object = interact_ray.get_collider()
 			if collider.has_method("interact"):
 				collider.interact(self)
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		if decoy_scene:
+			var decoy := decoy_scene.instantiate() as RigidBody3D
+			get_tree().current_scene.add_child(decoy)
+			decoy.global_position = camera.global_position + -camera.global_transform.basis.z * 1
+			decoy.linear_velocity = -camera.global_transform.basis.z * 15 + Vector3.UP * 3
 
 func _physics_process(delta: float) -> void:
 	if is_hidden:
