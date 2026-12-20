@@ -1,6 +1,8 @@
 
 extends CharacterBody3D
 
+signal player_caught
+
 enum State {PATROL, SUSPICIOUS, INVESTIGATE, ALERT, CHASE, SEARCH, RETURN}
 
 @export var patrol_speed: float = 3.0
@@ -29,12 +31,50 @@ var last_known_pos: Vector3 = Vector3.ZERO
 var search_timer: float = 0.0
 
 @onready var vision_ray: RayCast3D = $VisionRay
+@onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
+
+var nav_ready := false
+var nav_target_set := false
 
 
 func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 	add_to_group("guards")
+	if patrol_points.is_empty():
+		for child in get_children():
+			if child is Marker3D:
+				patrol_points.append(child)
+	await get_tree().physics_frame
+	nav_ready = true
 
+func move_to(target: Vector3, speed: float) -> bool:
+	if not nav_ready:
+		return true
+	
+	if not nav_target_set or nav_agent.target_position.distance_to(target) > 0.5:
+		nav_agent.target_position = target
+		nav_target_set = true
+	
+	if not nav_agent.is_target_reachable():
+		velocity.x = 0
+		velocity.z = 0
+		return false
+	
+	var next_pos = nav_agent.get_next_path_position()
+	
+	if nav_agent.is_navigation_finished():
+		velocity.x = 0
+		velocity.z = 0
+		return false
+	
+	next_pos.y = global_position.y
+	
+	var direction = global_position.direction_to(next_pos)
+	velocity.x = direction.x * speed
+	velocity.z = direction.z * speed
+	if direction.length_squared() > 0.001:
+		look_at(global_position + direction, Vector3.UP)
+	return true
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
@@ -42,6 +82,11 @@ func _physics_process(delta: float) -> void:
 
 	player_visible = _can_see_player()
 	_update_suspicion(delta)
+	
+	if current_state in [State.PATROL, State.SUSPICIOUS, State.SEARCH, State.RETURN]:
+		if _can_hear_player():
+			last_known_pos = player.global_position
+			current_state = State.INVESTIGATE
 
 	if player_visible and suspicion >= 1.0 and current_state != State.CHASE:
 		current_state = State.ALERT
@@ -62,25 +107,26 @@ func _physics_process(delta: float) -> void:
 
 	match current_state:
 		State.PATROL:
-			_patrol(delta)
+			if not patrol_points.is_empty():
+				move_to(patrol_points[patrol_index].global_position, patrol_speed)
 
 		State.SUSPICIOUS:
 			_investigate()
 
 		State.INVESTIGATE:
-			_investigate()
+			move_to(last_known_pos, patrol_speed)
 
 		State.ALERT:
 			current_state = State.CHASE
 
 		State.CHASE:
-			_chase()
+			move_to(player.global_position, chase_speed)
 
 		State.SEARCH:
 			_search(delta)
 
 		State.RETURN:
-			_return_to_patrol()
+			move_to(patrol_points[patrol_index].global_position, patrol_speed)
 
 	move_and_slide()
 
@@ -134,8 +180,8 @@ func _chase() -> void:
 	look_at(global_position + direction, Vector3.UP)
 
 	if global_position.distance_to(player.global_position) <= catch_distance:
-		print("BUSTED! Restarting level...")
-		get_tree().reload_current_scene()
+		print("BUSTED!")
+		player_caught.emit()
 
 
 func _can_see_player() -> bool:
@@ -214,9 +260,27 @@ func _return_to_patrol() -> void:
 
 
 func _can_hear_player() -> bool:
-	if not player:
+	if not player or player.is_hidden:
 		return false
-
+		
 	var noise_radius: float = player.get_noise_radius()
-
-	return noise_radius > 0.0 and global_position.distance_to(player.global_position) <= noise_radius
+	if noise_radius <= 0:
+		return false
+	var distance := global_position.distance_to(player.global_position)
+	if distance > noise_radius:
+		return false
+	var ray_start := global_position + Vector3.UP
+	var ray_end := player.global_position - Vector3.UP
+	
+	var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
+	query.exclude = [get_rid(), player.get_rid()]
+	
+	var space_state := get_world_3d().direct_space_state
+	var result: Dictionary = space_state.intersect_ray(query)
+	
+	var effective_radius := noise_radius
+	
+	if not result.is_empty():
+		effective_radius *= .55
+	
+	return distance <= effective_radius

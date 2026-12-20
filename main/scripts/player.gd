@@ -15,8 +15,9 @@ extends CharacterBody3D
 @export var air_accel: float = 6
 @export var wall_jump_push: float = 10
 @export var vault_velocity: float = 7
-
-
+@export var max_carry: int = 2
+@export var carry_speed_penalty: float = 0.10
+var carried_milk: int = 0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_crouching: bool = false
 var is_sliding: bool = false
@@ -53,6 +54,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if is_hidden:
 		return
+	if Input.is_action_just_pressed("drop_milk"):
+		drop_milk()
 	_handle_crouch(delta)
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -88,11 +91,14 @@ func _physics_process(delta: float) -> void:
 		current_speed = crouch_speed
 	elif Input.is_action_pressed("sprint"):
 		current_speed = sprint_speed
+		
+	current_speed *= 1 - (carried_milk * carry_speed_penalty)
 
 	if is_sliding:
 		slide_timer -= delta
 		var slide_t: float = clampf(slide_timer / slide_duration, 0.0, 1.0)
 		var current_slide_speed: float = lerpf(crouch_speed, slide_speed, slide_t)
+		current_slide_speed *= 1 - (carried_milk * carry_speed_penalty)
 		velocity.x = slide_direction.x * current_slide_speed
 		velocity.z = slide_direction.z * current_slide_speed
 
@@ -133,11 +139,68 @@ func _handle_crouch(delta: float) -> void:
 func get_noise_radius() -> float:
 	if is_hidden or not is_on_floor():
 		return 0
-	if Vector2(velocity.x, velocity.z).length() < .5:
-		return 0
-	if is_sliding or Input.is_action_pressed("sprint"):
-		return 14
-	if is_crouching:
-		return 3.0
-	return 7.0
-	return 7
+	var noise := 0
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	
+	if horizontal_speed < 5:
+		noise = 0
+	elif is_sliding:
+		noise = 15
+	elif is_crouching:
+		noise = 3
+	elif Input.is_action_pressed("sprint"):
+		noise = 12
+	else:
+		noise = 7
+	
+	noise += carried_milk * 1.5
+	return noise
+	
+func can_pickup() -> bool:
+	return carried_milk < max_carry
+
+func try_pickup_milk() -> bool:
+	if not can_pickup():
+		return false
+	carried_milk += 1
+	return true
+
+func drop_milk() -> void:
+	if carried_milk <= 0:
+		return
+	var manager = get_tree().get_first_node_in_group("level_manager")
+	if not manager:
+		return
+	var forward := -global_transform.basis.z
+	var drop_position := global_position + forward * 1.2
+	
+	manager.spawn_dropped_bottle(drop_position)
+	carried_milk -= 1
+	manager.update_milk_hud()
+	
+func drop_all_milk() -> void:
+	while carried_milk > 0:
+		drop_milk()		
+
+func respawn(spawn_position: Vector3) -> void:
+	drop_all_milk()
+	
+	global_position = spawn_position
+	velocity = Vector3.ZERO
+	
+	is_crouching = false
+	is_sliding = false
+	slide_timer = 0
+	slide_direction = Vector3.ZERO
+	jumps_left = max_jumps
+	
+	is_hidden = false
+	current_hiding_spot = null
+	
+	var capsule := collision_shape.shape as CapsuleShape3D
+	capsule.height = 1.8
+	collision_shape.position.y = 0.9
+	collision_shape.disabled = false
+	
+	head.position.y = 1.65
+	camera.fov = base_fov

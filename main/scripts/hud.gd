@@ -22,13 +22,13 @@ func _on_suspicion_changed(guard, amount) -> void:
 	
 	if amount >= 1:
 		bar.modulate = Color.RED
-	elif guard.current_state == 1:
+	elif guard.current_state == guard.State.SUSPICIOUS:
 		bar.modulate = Color.YELLOW
 	else:
 		bar.modulate = Color.WHITE
 
-func update_milk(collected: int, required: int) -> void:
-	milk_label.text = "Milk: %d / %d" % [collected, required]
+func update_milk(carried: int, max_carry: int, extracted: int, required: int) -> void:
+	milk_label.text = "Carried: %d / %d  |  Extracted: %d / %d" % [carried, max_carry, extracted, required]
 
 func show_status(message: String) -> void:
 	status_label.text = message

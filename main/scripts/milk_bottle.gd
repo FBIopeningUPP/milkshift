@@ -8,10 +8,13 @@ signal collected
 
 var start_y: float = 0
 var time_passed: float = 0
-
+var pickup_enabled: bool = false
 func _ready() -> void:
 	start_y = position.y
 	body_entered.connect(_on_body_entered)
+	
+	await get_tree().create_timer(0.4).timeout
+	pickup_enabled = true	
 
 func _process(delta: float) -> void:
 	time_passed += delta
@@ -19,6 +22,11 @@ func _process(delta: float) -> void:
 	position.y = start_y + sin(time_passed * bob_speed) * bob_height
 
 func _on_body_entered(body: Node3D) -> void:
-	if body.is_in_group("player"):
-		collected.emit()
-		queue_free()
+	if not pickup_enabled:
+		return
+	if not body.is_in_group("player"):
+		return
+	if not body.try_pickup_milk():
+		return
+	collected.emit()
+	queue_free()
