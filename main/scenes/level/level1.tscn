@@ -1119,3 +1119,89 @@ material = ExtResource("2_wall_grid")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 268, 6.5, -45.148)
 size = Vector3(1, 12, 4.795)
 material = ExtResource("2_wall_grid")
+
+[node name="Tanker" type="CSGCombiner3D" parent="NavigationRegion3D/Props"]
+use_collision = true
+material_override = ExtResource("2_wall_grid")
+
+[node name="Chassis" type="CSGBox3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 1.6, -66)
+use_collision = true
+material = ExtResource("2_wall_grid")
+size = Vector3(10.5, 0.6, 2.3)
+
+[node name="Tank" type="CSGCylinder3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 25.4, 3, -66)
+use_collision = true
+material = ExtResource("2_wall_grid")
+radius = 1.35
+height = 7.8
+
+[node name="Band" type="CSGCylinder3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(0, 1, 0, 1, 0, 0, 0, 0, -1, 22.4, 3, -66)
+use_collision = true
+material = ExtResource("2_wall_grid")
+radius = 1.42
+height = 0.45
+
+[node name="Cab" type="CSGBox3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.3, 2.5, -66)
+use_collision = true
+material = ExtResource("2_wall_grid")
+size = Vector3(2.5, 2.3, 2.3)
+
+[node name="Wheel0_A" type="CSGCylinder3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 30.4, 1.15, -67.2)
+use_collision = true
+material = ExtResource("2_wall_grid")
+radius = 0.62
+height = 0.45
+
+[node name="Wheel0_B" type="CSGCylinder3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 30.4, 1.15, -64.8)
+use_collision = true
+material = ExtResource("2_wall_grid")
+radius = 0.62
+height = 0.45
+
+[node name="Wheel1_A" type="CSGCylinder3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 27.6, 1.15, -67.2)
+use_collision = true
+material = ExtResource("2_wall_grid")
+radius = 0.62
+height = 0.45
+
+[node name="Wheel1_B" type="CSGCylinder3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 27.6, 1.15, -64.8)
+use_collision = true
+material = ExtResource("2_wall_grid")
+radius = 0.62
+height = 0.45
+
+[node name="Wheel2_A" type="CSGCylinder3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 23.4, 1.15, -67.2)
+use_collision = true
+material = ExtResource("2_wall_grid")
+radius = 0.62
+height = 0.45
+
+[node name="Wheel2_B" type="CSGCylinder3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 23.4, 1.15, -64.8)
+use_collision = true
+material = ExtResource("2_wall_grid")
+radius = 0.62
+height = 0.45
+
+[node name="Wheel3_A" type="CSGCylinder3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 21.6, 1.15, -67.2)
+use_collision = true
+material = ExtResource("2_wall_grid")
+radius = 0.62
+height = 0.45
+
+[node name="Wheel3_B" type="CSGCylinder3D" parent="NavigationRegion3D/Props/Tanker"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 21.6, 1.15, -64.8)
+use_collision = true
+material = ExtResource("2_wall_grid")
+radius = 0.62
+height = 0.45

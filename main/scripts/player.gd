@@ -1,5 +1,5 @@
 extends CharacterBody3D
-
+@export var push_force: float = 2.5
 @export var base_fov: float = 90
 @export var sprint_fov: float = 100
 @export var speed: float = 6
@@ -128,6 +128,12 @@ func _physics_process(delta: float) -> void:
 			velocity.z = lerpf(velocity.z, direction.z * current_speed, air_accel * delta)
 	
 	move_and_slide()
+	
+	for i in get_slide_collision_count():
+		var col := get_slide_collision(i)
+		var body := col.get_collider()
+		if body is RigidBody3D:
+			body.apply_central_impulse(-col.get_normal() * push_force)
 	
 	var target_fov: float = sprint_fov if (Input.is_action_pressed("sprint") or is_sliding) else base_fov
 	camera.fov = lerpf(camera.fov, target_fov, 10 * delta)

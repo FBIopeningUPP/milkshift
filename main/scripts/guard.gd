@@ -20,7 +20,7 @@ enum State {PATROL, SUSPICIOUS, INVESTIGATE, ALERT, CHASE, SEARCH, RETURN}
 @export var radio_range: float = 25
 var suspicion: float = 0.0
 var player_visible: bool = false
-
+var saw_player_hide: bool = false
 signal suspicion_changed(guard, amount)
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -132,6 +132,10 @@ func _try_catch() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+		
+	if player_visible and is_instance_valid(player) and player.is_hidden:
+		saw_player_hide = true
+		last_known_pos = player.global_position
 
 	player_visible = _can_see_player()
 	_update_suspicion(delta)
@@ -186,6 +190,7 @@ func _physics_process(delta: float) -> void:
 			if _follow_patrol_route(delta):
 				suspicion = 0.0
 				current_state = State.PATROL
+				saw_player_hide = false
 
 	move_and_slide()
 
@@ -237,6 +242,12 @@ func _investigate() -> void:
 	look_at(global_position + direction, Vector3.UP)
 
 func _search(delta: float) -> void:
+	if saw_player_hide and is_instance_valid(player) and player.is_hidden:
+		move_to(last_known_pos, chase_speed)
+		if global_position.distance_to(last_known_pos) <= catch_distance:
+			saw_player_hide = false
+			player_caught.emit()
+		return
 	velocity.x = 0.0
 	velocity.z = 0.0
 

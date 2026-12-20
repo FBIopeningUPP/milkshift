@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" uid="uid://btl0sbytrxkoy" path="res://materials/mat_crate.tres" id="1_mat"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_box"]
+size = Vector3(1.2, 1.2, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_box"]
+material = ExtResource("1_mat")
+size = Vector3(1.2, 1.2, 1.2)
+
+[node name="PushCrate" type="RigidBody3D"]
+mass = 2.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_box")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_box")

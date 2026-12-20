@@ -17,10 +17,11 @@ emission = Color(0.55, 0.2, 0.9, 1)
 emission_energy_multiplier = 0.6
 
 [node name="Supervisor" type="CharacterBody3D" groups=["guards"]]
+script = ExtResource("1_guard")
 vision_range = 18.0
 chase_speed = 7.5
 suspicion_gain = 0.7
-script = ExtResource("1_guard")
+radio_range = 35.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
