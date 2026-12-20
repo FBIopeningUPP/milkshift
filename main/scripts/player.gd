@@ -1,6 +1,5 @@
 extends CharacterBody3D
 
-@export var mouse_senstivity: float = .002
 @export var base_fov: float = 90
 @export var sprint_fov: float = 100
 @export var speed: float = 6
@@ -41,8 +40,8 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_senstivity)
-		head.rotate_x(-event.relative.y * mouse_senstivity)
+		rotate_y(-event.relative.x * GameData.mouse_sensitivity)
+		head.rotate_x(-event.relative.y * GameData.mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-89), deg_to_rad(89))
 	if event.is_action_pressed("interact"):
 		if is_hidden and current_hiding_spot:

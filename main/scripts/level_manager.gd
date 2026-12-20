@@ -3,7 +3,7 @@ extends Node3D
 
 @export var required_milk: int = 2
 @export var milk_bottle_scene: PackedScene
-
+@export var level_number: int = 1
 var milk_extracted: int = 0
 
 var spawn_position: Vector3
@@ -82,6 +82,8 @@ func deliver_milk(player_node: Node) -> void:
 	update_milk_hud()
 
 	if can_extract():
+		GameData.unlock_level(level_number + 1)
+
 		var win_screen = get_tree().get_first_node_in_group("win_screen")
 
 		if win_screen:

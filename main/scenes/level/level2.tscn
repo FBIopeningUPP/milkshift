@@ -67,6 +67,7 @@ agent_max_climb = 0.5
 
 [node name="Level2" type="Node3D"]
 script = ExtResource("1_level")
+level_number = 2
 required_milk = 3
 milk_bottle_scene = ExtResource("6_milk")
 
